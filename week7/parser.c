@@ -438,16 +438,32 @@ Type* compileLValue(void) {
 }
 
 void compileAssignSt(void) {
-  Type* varType;
+  Type* varTypes[100];
   Type* expType;
+  int varCount = 0;
+  int expCount = 0;
 
-  varType = compileLValue();
-  
+  varTypes[varCount++] = compileLValue();
+  while (lookAhead->tokenType == SB_COMMA) {
+    eat(SB_COMMA);
+    varTypes[varCount++] = compileLValue();
+  }
+
   eat(SB_ASSIGN);
-  expType = compileExpression();
-  checkTypeEquality(varType, expType);
 
-  genST();
+  do {
+    if (expCount > 0) eat(SB_COMMA);
+    expType = compileExpression();
+    if (expCount >= varCount)
+      error(ERR_INVALID_STATEMENT, currentToken->lineNo, currentToken->colNo);
+    checkTypeEquality(varTypes[expCount++], expType);
+  } while (lookAhead->tokenType == SB_COMMA);
+
+  if (expCount < varCount)
+    error(ERR_INVALID_STATEMENT, currentToken->lineNo, currentToken->colNo);
+
+  if (varCount == 1)
+    genST();
 }
 
 void compileCallSt(void) {
