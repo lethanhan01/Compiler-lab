@@ -708,6 +708,18 @@ Type* compileExpression(void) {
     checkIntType(type);
     genNEG();
     break;
+  case KW_SUM:
+    eat(KW_SUM);
+    type = compileExpression();
+    checkIntType(type);
+    while (lookAhead->tokenType == SB_COMMA) {
+      eat(SB_COMMA);
+      type = compileExpression();
+      checkIntType(type);
+      genAD();
+    }
+    type = intType;
+    break;
   default:
     type = compileExpression2();
   }
