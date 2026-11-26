@@ -1,0 +1,11 @@
+PROGRAM TestSum;
+VAR a : INTEGER;
+    b : INTEGER;
+    res : INTEGER;
+BEGIN
+  a := 5;
+  b := 10;
+  res := sum 1, a, b;
+  CALL WRITEI(res);
+  CALL WRITELN
+END.
