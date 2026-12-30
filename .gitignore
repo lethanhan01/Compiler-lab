@@ -1,0 +1,36 @@
+# C/C++ build artifacts
+*.o
+*.obj
+*.d
+*.exe
+*.out
+*.stackdump
+*.dSYM/
+
+# Compiled binaries (Makefiles week1-week7)
+scanner
+parser
+symtab
+kplc
+kplrun
+
+# KPL compiled bytecode
+*.bin
+
+# Submission archives
+*.zip
+
+# IDE & editor files
+.vscode/
+.idea/
+*~
+#*#
+.#*
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini

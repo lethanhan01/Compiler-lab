@@ -20,6 +20,7 @@ Token *lookAhead;
 extern Type* intType;
 extern Type* charType;
 extern SymTab* symtab;
+extern CodeBlock* codeBlock;
 
 void scan(void) {
   Token* tmp = currentToken;
@@ -436,33 +437,55 @@ Type* compileLValue(void) {
 
   return varType;
 }
-
+//
 void compileAssignSt(void) {
   Type* varTypes[100];
+  Instruction lhsCode[1000];
+  int lhsStart[100];
+  int lhsLen[100];
+  int bufLen = 0;
   Type* expType;
   int varCount = 0;
   int expCount = 0;
+  int start, len, i;
 
   varTypes[varCount++] = compileLValue();
   while (lookAhead->tokenType == SB_COMMA) {
     eat(SB_COMMA);
-    varTypes[varCount++] = compileLValue();
-  }
 
+    start = codeBlock->codeSize;
+    varTypes[varCount] = compileLValue();
+    len = codeBlock->codeSize - start;
+    lhsStart[varCount] = bufLen;
+    lhsLen[varCount] = len;
+    for (i = 0; i < len; i++)
+      lhsCode[bufLen++] = codeBlock->code[start + i];
+    codeBlock->codeSize = start;
+    varCount++;
+  }
+//
   eat(SB_ASSIGN);
 
-  do {
-    if (expCount > 0) eat(SB_COMMA);
-    expType = compileExpression();
+  expType = compileExpression();
+  checkTypeEquality(varTypes[0], expType);
+  expCount = 1;
+
+  while (lookAhead->tokenType == SB_COMMA) {
+    eat(SB_COMMA);
     if (expCount >= varCount)
       error(ERR_INVALID_STATEMENT, currentToken->lineNo, currentToken->colNo);
+    for (i = 0; i < lhsLen[expCount]; i++)
+      emitCode(codeBlock, lhsCode[lhsStart[expCount] + i].op,
+               lhsCode[lhsStart[expCount] + i].p,
+               lhsCode[lhsStart[expCount] + i].q);
+    expType = compileExpression();
     checkTypeEquality(varTypes[expCount++], expType);
-  } while (lookAhead->tokenType == SB_COMMA);
+  }
 
   if (expCount < varCount)
     error(ERR_INVALID_STATEMENT, currentToken->lineNo, currentToken->colNo);
 
-  if (varCount == 1)
+  for (i = 0; i < varCount; i++)
     genST();
 }
 

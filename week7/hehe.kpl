@@ -1,0 +1,15 @@
+PROGRAM hehe;
+VAR x : INTEGER;
+    y : INTEGER;
+    z : INTEGER;
+BEGIN
+  x, y := 10,20;
+  z := x;
+  x, y := y,z; 
+  CALL WRITEI(x);
+  CALL WRITELN;
+  CALL WRITEI(y);
+  CALL WRITELN;
+  CALL WRITEI(z);
+  CALL WRITELN;
+END.

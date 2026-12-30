@@ -1,12 +1,14 @@
 PROGRAM Swap;
 VAR x : INTEGER;
     y : INTEGER;
+    tmp : INTEGER;
 BEGIN
   x := 10;
   y := 20;
-  x, y := y, x;
+  tmp := x;
+  x, y := y, tmp;
   CALL WRITEI(x);
   CALL WRITELN;
   CALL WRITEI(y);
-  CALL WRITELN
+  CALL WRITELN;
 END.
